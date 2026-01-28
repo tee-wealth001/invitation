@@ -1444,31 +1444,31 @@
         }
 
         // Load wishes via Netlify function
-        async function loadWishesFromGoogleSheet() {
-            try {
-                const response = await fetch('/.netlify/functions/upload');
-                const result = await response.json();
+        // async function loadWishesFromGoogleSheet() {
+        //     try {
+        //         const response = await fetch('/.netlify/functions/upload');
+        //         const result = await response.json();
 
-                if (result.success && result.wishes) {
-                    // Add random icons to wishes
-                    birthdayWishes = result.wishes.map(wish => ({
-                        from: wish.from,
-                        message: wish.message,
-                        icon: getRandomIcon()
-                    }));
+        //         if (result.success && result.wishes) {
+        //             // Add random icons to wishes
+        //             birthdayWishes = result.wishes.map(wish => ({
+        //                 from: wish.from,
+        //                 message: wish.message,
+        //                 icon: getRandomIcon()
+        //             }));
 
-                    console.log(`Loaded ${birthdayWishes.length} wishes`);
-                    createCards();
-                    return birthdayWishes;
-                } else {
-                    console.log('No wishes found or error loading');
-                    return [];
-                }
-            } catch (error) {
-                console.error('Error loading wishes:', error);
-                return [];
-            }
-        }
+        //             console.log(`Loaded ${birthdayWishes.length} wishes`);
+        //             createCards();
+        //             return birthdayWishes;
+        //         } else {
+        //             console.log('No wishes found or error loading');
+        //             return [];
+        //         }
+        //     } catch (error) {
+        //         console.error('Error loading wishes:', error);
+        //         return [];
+        //     }
+        // }
 
         // Create cards
         function createCards() {
@@ -1607,10 +1607,10 @@
             }
         });
 
-        // Load wishes on page load
-        window.addEventListener('DOMContentLoaded', () => {
-            loadWishesFromGoogleSheet();
-        });
+        // // Load wishes on page load
+        // window.addEventListener('DOMContentLoaded', () => {
+        //     loadWishesFromGoogleSheet();
+        // });
     </script>
 </body>
 
