@@ -1,0 +1,11 @@
+{
+  "name": "invitation",
+  "version": "1.0.0",
+  "description": "Invitation Website",
+  "dependencies": {
+    "googleapis": "^120.0.0"
+  },
+  "scripts": {
+    "build": "echo 'No build step needed'"
+  }
+}
