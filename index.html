@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You're Invited!</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:wght@400;600&family=Dancing+Script:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --cream: #FFF8F0;
+            --pink: #FF69B4;
+            --pink-light: #FFB6D9;
+            --pink-dark: #C71585;
+            --gold: #D4AF37;
+            --charcoal: #2C2C2C;
+            --envelope-color: #FFE4EC;
+            --envelope-flap: #FFB6D9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Text', serif;
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFE4EC 50%, #FFD6E8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--pink);
+            opacity: 0;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Envelope Container */
+        .envelope-container {
+            position: relative;
+            width: 90%;
+            max-width: 600px;
+            height: 400px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-container:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope-container.opened {
+            cursor: default;
+        }
+
+        .envelope-container.opened:hover {
+            transform: scale(1);
+        }
+
+        /* Click instruction */
+        .click-instruction {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: var(--pink-dark);
+            text-align: center;
+            animation: bounce 2s ease-in-out infinite;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .envelope-container.opened .click-instruction {
+            opacity: 0;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+        }
+
+        /* Envelope */
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .envelope-back {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 80%;
+            background: var(--envelope-color);
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(199, 21, 133, 0.2);
+        }
+
+        .envelope-front {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 80%;
+            background: var(--envelope-color);
+            border-radius: 10px;
+            clip-path: polygon(0 0, 50% 60%, 100% 0, 100% 100%, 0 100%);
+            z-index: 3;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: var(--envelope-flap);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            transform-origin: top center;
+            transition: transform 0.8s ease;
+            z-index: 5;
+            box-shadow: 0 5px 20px rgba(199, 21, 133, 0.15);
+        }
+
+        .envelope-container.opened .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        /* Seal */
+        .seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--gold), #F4D03F);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            z-index: 6;
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .envelope-container:hover .seal {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .envelope-container.opened .seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0);
+        }
+
+        /* Invitation Card */
+        .invitation-card {
+            position: absolute;
+            z-index: 9 !important;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, 20%);
+            width: 90%;
+            max-width: 500px;
+            background: white;
+            border-radius: 15px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(199, 21, 133, 0.3);
+            z-index: 2;
+            opacity: 0;
+            transition: all 1s ease;
+            pointer-events: none;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .envelope-container.opened .invitation-card {
+            opacity: 1;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+        }
+
+        /* Invitation card styles */
+        .card-border {
+            border: 3px solid var(--pink-light);
+            border-radius: 10px;
+            padding: 30px 25px;
+            position: relative;
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .you-are-invited {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: var(--pink);
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            font-weight: 700;
+            color: var(--charcoal);
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .celebration-text {
+            font-size: 1.2rem;
+            color: var(--pink-dark);
+            font-style: italic;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 25px 0;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--pink), transparent);
+        }
+
+        .divider-icon {
+            margin: 0 15px;
+            font-size: 1.2rem;
+            color: var(--pink);
+        }
+
+        .event-details {
+            margin: 25px 0;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(255, 182, 217, 0.1), rgba(255, 105, 180, 0.05));
+            border-radius: 10px;
+            border-left: 3px solid var(--pink);
+        }
+
+        .detail-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        .detail-content {
+            flex: 1;
+        }
+
+        .detail-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--pink-dark);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+
+        .detail-info {
+            font-size: 1.1rem;
+            color: var(--charcoal);
+            line-height: 1.4;
+        }
+
+        .dress-code {
+            margin: 25px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px dashed var(--pink);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .dress-code-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--pink-dark);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .dress-code-info {
+            font-size: 1.05rem;
+            color: var(--charcoal);
+        }
+
+        .message-section {
+            margin: 25px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), rgba(255, 182, 217, 0.08));
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .message-section p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            color: var(--charcoal);
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            color: var(--pink-dark);
+            font-weight: 600;
+        }
+
+        .contact-info {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--pink-light);
+            font-size: 0.95rem;
+            color: var(--charcoal);
+        }
+
+        .contact-info a {
+            color: var(--pink);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .contact-info a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            color: var(--pink-dark);
+        }
+
+        .footer-hearts {
+            font-size: 1.2rem;
+            margin: 10px 0;
+        }
+
+        /* Scrollbar for card */
+        .invitation-card::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .invitation-card::-webkit-scrollbar-track {
+            background: rgba(255, 182, 217, 0.1);
+            border-radius: 10px;
+        }
+
+        .invitation-card::-webkit-scrollbar-thumb {
+            background: var(--pink);
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .envelope-container {
+                height: 350px;
+            }
+
+            .click-instruction {
+                font-size: 1.4rem;
+                top: -50px;
+            }
+
+            .invitation-card {
+                padding: 30px 20px;
+            }
+
+            .card-border {
+                padding: 20px 15px;
+            }
+
+            .detail-item {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .detail-icon {
+                margin-right: 0;
+                margin-bottom: 8px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .envelope-container {
+                height: 300px;
+            }
+        }
+
+
+        :root {
+            --pink: #FF69B4;
+            --pink-light: #FFB6D9;
+            --pink-dark: #C71585;
+            --gold: #D4AF37;
+            --cream: #FFF8F0;
+            --white: #FFFFFF;
+            --charcoal: #2C2C2C;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Text', serif;
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFE4EC 50%, #FFD6E8 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* Buttons */
+        .main-btn {
+            padding: 25px 60px;
+            background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+            color: white;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 15px 40px rgba(199, 21, 133, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .main-btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .main-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(199, 21, 133, 0.4);
+        }
+
+        .add-wish-btn {
+            padding: 20px 50px;
+            background: linear-gradient(135deg, var(--gold), #F4D03F);
+            color: white;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .add-wish-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Modal Container */
+        .modal-container {
+            width: 90%;
+            max-width: 1200px;
+            height: 80vh;
+            background: var(--cream);
+            border-radius: 20px;
+            padding: 40px 20px;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-overlay.active .modal-container {
+            transform: scale(1);
+        }
+
+        /* Close Button */
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: var(--pink);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            background: var(--pink-dark);
+            transform: rotate(90deg);
+        }
+
+        /* Modal Header */
+        .modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--pink-dark);
+            margin-bottom: 10px;
+        }
+
+        .modal-subtitle {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            color: var(--pink);
+        }
+
+        /* Cards Container */
+        .cards-container {
+            flex: 1;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 20px 10px;
+            display: flex;
+            gap: 25px;
+            scroll-behavior: smooth;
+        }
+
+        .cards-container::-webkit-scrollbar {
+            height: 10px;
+        }
+
+        .cards-container::-webkit-scrollbar-track {
+            background: rgba(255, 182, 217, 0.2);
+            border-radius: 10px;
+        }
+
+        .cards-container::-webkit-scrollbar-thumb {
+            background: var(--pink);
+            border-radius: 10px;
+        }
+
+        /* Card */
+        .wish-card {
+            min-width: 280px;
+            width: 280px;
+            height: 400px;
+            background: linear-gradient(135deg, var(--white), var(--pink-light));
+            border-radius: 20px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(199, 21, 133, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 3px solid var(--pink);
+        }
+
+        .wish-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 50px rgba(199, 21, 133, 0.4);
+        }
+
+        .card-front {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .card-from {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--pink-dark);
+            margin-bottom: 10px;
+        }
+
+        .card-prompt {
+            font-size: 1rem;
+            color: var(--pink);
+            font-style: italic;
+        }
+
+        /* Opened Card Modal */
+        .card-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card-modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .card-modal {
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            position: relative;
+            transform: scale(0.8) rotateY(-90deg);
+            transition: transform 0.5s ease;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(199, 21, 133, 0.5);
+            border: 4px solid var(--pink-light);
+        }
+
+        .card-modal-overlay.active .card-modal {
+            transform: scale(1) rotateY(0deg);
+        }
+
+        .card-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 35px;
+            height: 35px;
+            background: var(--pink);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .card-modal-close:hover {
+            background: var(--pink-dark);
+            transform: rotate(90deg);
+        }
+
+        .card-modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--pink-light);
+        }
+
+        .card-modal-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .card-modal-from {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--pink-dark);
+        }
+
+        .card-modal-message {
+            font-size: 1.3rem;
+            line-height: 2;
+            color: var(--charcoal);
+            text-align: center;
+        }
+
+        .card-modal::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .card-modal::-webkit-scrollbar-track {
+            background: rgba(255, 182, 217, 0.2);
+            border-radius: 10px;
+        }
+
+        .card-modal::-webkit-scrollbar-thumb {
+            background: var(--pink);
+            border-radius: 10px;
+        }
+
+        /* Form Modal */
+        .form-container {
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+            box-shadow: 0 20px 60px rgba(199, 21, 133, 0.5);
+        }
+
+        .modal-overlay.active .form-container {
+            transform: scale(1);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .form-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--pink-dark);
+            margin-bottom: 10px;
+        }
+
+        .form-subtitle {
+            font-size: 1.2rem;
+            color: var(--pink);
+            font-style: italic;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--pink-dark);
+            margin-bottom: 10px;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: 15px;
+            font-family: 'Crimson Text', serif;
+            font-size: 1.1rem;
+            border: 2px solid var(--pink-light);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            background: var(--cream);
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--pink);
+            box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .form-submit-btn,
+        .form-cancel-btn {
+            padding: 15px 40px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .form-submit-btn {
+            background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+            color: white;
+            box-shadow: 0 10px 30px rgba(199, 21, 133, 0.3);
+        }
+
+        .form-submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(199, 21, 133, 0.4);
+        }
+
+        .form-cancel-btn {
+            background: #ccc;
+            color: #666;
+        }
+
+        .form-cancel-btn:hover {
+            background: #bbb;
+        }
+
+        /* Success Message */
+        .success-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(135deg, var(--pink), var(--pink-dark));
+            color: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            font-weight: 600;
+            box-shadow: 0 20px 60px rgba(199, 21, 133, 0.5);
+            z-index: 3000;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .success-message.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .modal-container {
+                height: 85vh;
+                padding: 30px 15px;
+            }
+
+            .wish-card {
+                min-width: 240px;
+                width: 240px;
+                height: 350px;
+            }
+
+            .card-modal,
+            .form-container {
+                padding: 40px 25px;
+            }
+
+            .card-modal-message {
+                font-size: 1.1rem;
+            }
+
+            .form-buttons {
+                flex-direction: column;
+            }
+
+            .main-btn {
+                font-size: 1.5rem;
+                padding: 20px 40px;
+            }
+
+            .add-wish-btn {
+                font-size: 1.2rem;
+                padding: 15px 35px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Confetti container -->
+    <div class="confetti-container" id="confetti-container"></div>
+
+    <!-- Envelope -->
+    <div class="envelope-container" id="envelope">
+        <div class="click-instruction">✨ Click to open ✨</div>
+
+        <div class="envelope">
+            <div class="envelope-back"></div>
+            <div class="envelope-flap">
+                <div class="seal">💕</div>
+            </div>
+            <div class="envelope-front"></div>
+        </div>
+
+        <!-- Invitation Card -->
+        <div class="invitation-card">
+            <div class="card-border">
+                <div class="card-header">
+                    <div class="you-are-invited">You Are Invited To</div>
+                    <h1>A Birthday Celebration</h1>
+                    <p class="celebration-text">Join us for an evening of joy</p>
+                </div>
+
+                <div class="divider">
+                    <div class="divider-line"></div>
+                    <div class="divider-icon">✦</div>
+                    <div class="divider-line"></div>
+                </div>
+
+                <div class="event-details">
+                    <div class="detail-item">
+                        <div class="detail-icon">🎂</div>
+                        <div class="detail-content">
+                            <div class="detail-label">Celebrating</div>
+                            <div class="detail-info">Chinelo's Birthday</div>
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-icon">📅</div>
+                        <div class="detail-content">
+                            <div class="detail-label">Date</div>
+                            <div class="detail-info">31st Jan, 2026 | Saturday</div>
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-icon">🕐</div>
+                        <div class="detail-content">
+                            <div class="detail-label">Time</div>
+                            <div class="detail-info">5:30pm</div>
+                        </div>
+                    </div>
+
+                    <div class="detail-item">
+                        <div class="detail-icon">📍</div>
+                        <div class="detail-content">
+                            <div class="detail-label">Venue</div>
+                            <div class="detail-info">
+                                [Restaurant/Venue Name]<br>
+                                [Full Address]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dress-code">
+                    <div class="dress-code-title">👔 Dress Code</div>
+                    <div class="dress-code-info">Free Style</div>
+                </div>
+
+                <div class="message-section">
+                    <p>Your presence would make this celebration truly special!</p>
+                    <p>Let's gather together to honor <span class="highlight">Chinelo</span> and create wonderful
+                        memories.</p>
+                </div>
+
+                <div class="contact-info">
+                    <p>For questions, please contact:</p>
+                    <p><a href="tel:[YOUR-PHONE]">07780209329</a> | <a
+                            href="mailto:[YOUR-EMAIL]">stephenola21@gmail.com</a></p>
+                </div>
+
+                <div class="footer">
+                    <div class="footer-hearts">💕 ✦ 💕</div>
+                    <p>We can't wait to celebrate with you!</p>
+                </div>
+
+                <!-- Main Buttons -->
+                <div class="button-container">
+                    <button class="add-wish-btn" id="addWishBtn">
+                        ✨ Add Your Wish ✨
+                    </button>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-message" id="successMessage">
+        ✨ Your wish has been added! ✨
+    </div>
+
+    <!-- Wishes Modal Overlay -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-container">
+            <button class="close-btn" id="closeModalBtn">×</button>
+
+            <div class="modal-header">
+                <h2 class="modal-title">Birthday Wishes</h2>
+                <p class="modal-subtitle">Click on any card to read the message</p>
+            </div>
+
+            <div class="cards-container" id="cardsContainer">
+                <!-- Cards will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Modal Overlay -->
+    <div class="modal-overlay" id="formModalOverlay">
+        <div class="form-container">
+            <button class="close-btn" id="closeFormBtn">×</button>
+
+            <div class="form-header">
+                <h2 class="form-title">Add Your Wish</h2>
+                <p class="form-subtitle">Share your birthday message</p>
+            </div>
+
+            <form id="wishForm">
+                <div class="form-group">
+                    <label class="form-label" for="nameInput">Your Name</label>
+                    <input type="text" id="nameInput" class="form-input" placeholder="Enter your name" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="messageInput">Your Birthday Message</label>
+                    <textarea id="messageInput" class="form-textarea"
+                        placeholder="Write your heartfelt birthday wish here..." required></textarea>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="form-submit-btn">Submit Wish</button>
+                    <button type="button" class="form-cancel-btn" id="cancelFormBtn">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Card Modal Overlay -->
+    <div class="card-modal-overlay" id="cardModalOverlay">
+        <div class="card-modal" id="cardModal">
+            <button class="card-modal-close" id="cardModalClose">×</button>
+            <div class="card-modal-header">
+                <div class="card-modal-icon" id="cardModalIcon"></div>
+                <div class="card-modal-from" id="cardModalFrom"></div>
+            </div>
+            <div class="card-modal-message" id="cardModalMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('envelope');
+        const confettiContainer = document.getElementById('confetti-container');
+        let isOpened = false;
+
+        // Open envelope on click
+        envelope.addEventListener('click', function () {
+            if (!isOpened) {
+                isOpened = true;
+                envelope.classList.add('opened');
+
+                // Launch confetti after a short delay
+                setTimeout(() => {
+                    launchConfetti();
+                }, 400);
+            }
+        });
+
+        // Confetti function
+        function launchConfetti() {
+            const colors = ['#FF69B4', '#FFB6D9', '#FF1493', '#D4AF37', '#F4D03F', '#FF85C1'];
+            const confettiCount = 150;
+
+            for (let i = 0; i < confettiCount; i++) {
+                setTimeout(() => {
+                    createConfetti(colors);
+                }, i * 20);
+            }
+        }
+
+        function createConfetti(colors) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+
+            // Random properties
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const left = Math.random() * 100;
+            const size = Math.random() * 10 + 5;
+            const duration = Math.random() * 3 + 2;
+            const delay = Math.random() * 0.5;
+
+            confetti.style.left = left + '%';
+            confetti.style.width = size + 'px';
+            confetti.style.height = size + 'px';
+            confetti.style.background = color;
+            confetti.style.animation = `confettiFall ${duration}s linear ${delay}s forwards`;
+
+            // Random shape
+            if (Math.random() > 0.5) {
+                confetti.style.borderRadius = '50%';
+            }
+
+            confettiContainer.appendChild(confetti);
+
+            // Remove after animation
+            setTimeout(() => {
+                confetti.remove();
+            }, (duration + delay) * 1000);
+        }
+
+        // Continuous confetti shower
+        function continuousConfetti() {
+            if (isOpened) {
+                const colors = ['#FF69B4', '#FFB6D9', '#FF1493', '#D4AF37', '#F4D03F'];
+                for (let i = 0; i < 5; i++) {
+                    setTimeout(() => {
+                        createConfetti(colors);
+                    }, i * 100);
+                }
+            }
+        }
+
+        // Add continuous confetti every 2 seconds after opening
+        setInterval(() => {
+            if (isOpened) {
+                continuousConfetti();
+            }
+        }, 2000);
+    </script>
+
+    <!-- <script>
+        // Available icons for random selection
+        const availableIcons = ['🎂', '🎉', '🎈', '🌟', '🎊', '🎁', '💝', '🌹', '🎀', '✨', '💕', '🎵', '🌺', '🦋', '🌈'];
+
+        // Birthday wishes data - Load from localStorage or use defaults
+        let birthdayWishes = JSON.parse(localStorage.getItem('birthdayWishes')) || [
+            {
+                from: "John",
+                message: "Happy Birthday! Wishing you all the joy and happiness in the world. You deserve the best today and always. May this year bring you endless opportunities and beautiful moments!",
+                icon: "🎂"
+            },
+            {
+                from: "Sarah",
+                message: "Happy Birthday to an amazing person! Your kindness and warmth brighten everyone's day. Here's to another year of laughter, love, and wonderful memories together!",
+                icon: "🎉"
+            }
+        ];
+
+        // Elements
+        const addWishBtn = document.getElementById('addWishBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cardsContainer = document.getElementById('cardsContainer');
+        const formModalOverlay = document.getElementById('formModalOverlay');
+        const closeFormBtn = document.getElementById('closeFormBtn');
+        const cancelFormBtn = document.getElementById('cancelFormBtn');
+        const wishForm = document.getElementById('wishForm');
+        const nameInput = document.getElementById('nameInput');
+        const messageInput = document.getElementById('messageInput');
+        const cardModalOverlay = document.getElementById('cardModalOverlay');
+        const cardModal = document.getElementById('cardModal');
+        const cardModalClose = document.getElementById('cardModalClose');
+        const cardModalIcon = document.getElementById('cardModalIcon');
+        const cardModalFrom = document.getElementById('cardModalFrom');
+        const cardModalMessage = document.getElementById('cardModalMessage');
+        const successMessage = document.getElementById('successMessage');
+
+        // Get random icon
+        function getRandomIcon() {
+            return availableIcons[Math.floor(Math.random() * availableIcons.length)];
+        }
+
+        // Save wishes to localStorage
+        function saveWishes() {
+            localStorage.setItem('birthdayWishes', JSON.stringify(birthdayWishes));
+        }
+
+        // Create cards
+        function createCards() {
+            cardsContainer.innerHTML = '';
+
+            birthdayWishes.forEach((wish, index) => {
+                const card = document.createElement('div');
+                card.className = 'wish-card';
+                card.innerHTML = `
+                    <div class="card-front">
+                        <div class="card-icon">${wish.icon}</div>
+                        <div class="card-from">From: ${wish.from}</div>
+                        <div class="card-prompt">Click to open</div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => openCard(wish));
+                cardsContainer.appendChild(card);
+            });
+        }
+
+
+        // Close wishes modal
+        closeModalBtn.addEventListener('click', () => {
+            modalOverlay.classList.remove('active');
+        });
+
+        // Open form modal
+        addWishBtn.addEventListener('click', () => {
+            formModalOverlay.classList.add('active');
+        });
+
+        // Close form modal
+        closeFormBtn.addEventListener('click', () => {
+            formModalOverlay.classList.remove('active');
+            wishForm.reset();
+        });
+
+        cancelFormBtn.addEventListener('click', () => {
+            formModalOverlay.classList.remove('active');
+            wishForm.reset();
+        });
+
+        // Handle form submission
+        wishForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const newWish = {
+                from: nameInput.value.trim(),
+                message: messageInput.value.trim(),
+                icon: getRandomIcon()
+            };
+
+            birthdayWishes.push(newWish);
+            saveWishes();
+
+            // Close form
+            formModalOverlay.classList.remove('active');
+            wishForm.reset();
+
+            // Show success message
+            successMessage.classList.add('show');
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000);
+        });
+
+        // Close modals when clicking outside
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('active');
+            }
+        });
+
+        formModalOverlay.addEventListener('click', (e) => {
+            if (e.target === formModalOverlay) {
+                formModalOverlay.classList.remove('active');
+                wishForm.reset();
+            }
+        });
+
+        // Open individual card
+        function openCard(wish) {
+            cardModalIcon.textContent = wish.icon;
+            cardModalFrom.textContent = wish.from;
+            cardModalMessage.textContent = wish.message;
+            cardModalOverlay.classList.add('active');
+        }
+
+        // Close card modal
+        cardModalClose.addEventListener('click', () => {
+            cardModalOverlay.classList.remove('active');
+        });
+
+        // Close card modal when clicking outside
+        cardModalOverlay.addEventListener('click', (e) => {
+            if (e.target === cardModalOverlay) {
+                cardModalOverlay.classList.remove('active');
+            }
+        });
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (cardModalOverlay.classList.contains('active')) {
+                    cardModalOverlay.classList.remove('active');
+                } else if (formModalOverlay.classList.contains('active')) {
+                    formModalOverlay.classList.remove('active');
+                    wishForm.reset();
+                } else if (modalOverlay.classList.contains('active')) {
+                    modalOverlay.classList.remove('active');
+                }
+            }
+        });
+    </script> -->
+
+
+    <script>
+        // Available icons for random selection
+        const availableIcons = ['🎂', '🎉', '🎈', '🌟', '🎊', '🎁', '💝', '🌹', '🎀', '✨', '💕', '🎵', '🌺', '🦋', '🌈'];
+
+        // Birthday wishes data
+        let birthdayWishes = [];
+
+        // Elements
+        const addWishBtn = document.getElementById('addWishBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cardsContainer = document.getElementById('cardsContainer');
+        const formModalOverlay = document.getElementById('formModalOverlay');
+        const closeFormBtn = document.getElementById('closeFormBtn');
+        const cancelFormBtn = document.getElementById('cancelFormBtn');
+        const wishForm = document.getElementById('wishForm');
+        const nameInput = document.getElementById('nameInput');
+        const messageInput = document.getElementById('messageInput');
+        const cardModalOverlay = document.getElementById('cardModalOverlay');
+        const cardModal = document.getElementById('cardModal');
+        const cardModalClose = document.getElementById('cardModalClose');
+        const cardModalIcon = document.getElementById('cardModalIcon');
+        const cardModalFrom = document.getElementById('cardModalFrom');
+        const cardModalMessage = document.getElementById('cardModalMessage');
+        const successMessage = document.getElementById('successMessage');
+
+        // Get random icon
+        function getRandomIcon() {
+            return availableIcons[Math.floor(Math.random() * availableIcons.length)];
+        }
+
+        // Save wish via Netlify function
+        async function saveWishToGoogleSheet(wish) {
+            try {
+                const response = await fetch('/.netlify/functions/submit-wish', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        from: wish.from,
+                        message: wish.message
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    console.log('Wish saved successfully');
+                    return true;
+                } else {
+                    console.error('Failed to save wish:', result.message);
+                    return false;
+                }
+            } catch (error) {
+                console.error('Error saving wish:', error);
+                return false;
+            }
+        }
+
+        // Load wishes via Netlify function
+        async function loadWishesFromGoogleSheet() {
+            try {
+                const response = await fetch('/.netlify/functions/upload');
+                const result = await response.json();
+
+                if (result.success && result.wishes) {
+                    // Add random icons to wishes
+                    birthdayWishes = result.wishes.map(wish => ({
+                        from: wish.from,
+                        message: wish.message,
+                        icon: getRandomIcon()
+                    }));
+
+                    console.log(`Loaded ${birthdayWishes.length} wishes`);
+                    createCards();
+                    return birthdayWishes;
+                } else {
+                    console.log('No wishes found or error loading');
+                    return [];
+                }
+            } catch (error) {
+                console.error('Error loading wishes:', error);
+                return [];
+            }
+        }
+
+        // Create cards
+        function createCards() {
+            cardsContainer.innerHTML = '';
+
+            if (birthdayWishes.length === 0) {
+                cardsContainer.innerHTML = '<p style="text-align: center; color: #666; width: 100%;">No wishes yet. Be the first to add one!</p>';
+                return;
+            }
+
+            birthdayWishes.forEach((wish, index) => {
+                const card = document.createElement('div');
+                card.className = 'wish-card';
+                card.innerHTML = `
+                    <div class="card-front">
+                        <div class="card-icon">${wish.icon}</div>
+                        <div class="card-from">From: ${wish.from}</div>
+                        <div class="card-prompt">Click to open</div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => openCard(wish));
+                cardsContainer.appendChild(card);
+            });
+        }
+
+        // Close wishes modal
+        closeModalBtn.addEventListener('click', () => {
+            modalOverlay.classList.remove('active');
+        });
+
+        // Open form modal
+        addWishBtn.addEventListener('click', () => {
+            formModalOverlay.classList.add('active');
+        });
+
+        // Close form modal
+        closeFormBtn.addEventListener('click', () => {
+            formModalOverlay.classList.remove('active');
+            wishForm.reset();
+        });
+
+        cancelFormBtn.addEventListener('click', () => {
+            formModalOverlay.classList.remove('active');
+            wishForm.reset();
+        });
+
+        // Handle form submission
+        wishForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const newWish = {
+                from: nameInput.value.trim(),
+                message: messageInput.value.trim(),
+                icon: getRandomIcon()
+            };
+
+            // Show loading state
+            const submitButton = wishForm.querySelector('button[type="submit"]');
+            const originalText = submitButton.textContent;
+            submitButton.textContent = 'Submitting...';
+            submitButton.disabled = true;
+
+            // Save to Google Sheets via Netlify function
+            const success = await saveWishToGoogleSheet(newWish);
+
+            if (success) {
+                // Add to local array and refresh display
+                birthdayWishes.push(newWish);
+                createCards();
+
+                // Close form
+                formModalOverlay.classList.remove('active');
+                wishForm.reset();
+
+                // Show success message
+                successMessage.classList.add('show');
+                setTimeout(() => {
+                    successMessage.classList.remove('show');
+                }, 3000);
+            } else {
+                // Show error
+                alert('Failed to submit wish. Please try again.');
+            }
+
+            // Reset button state
+            submitButton.textContent = originalText;
+            submitButton.disabled = false;
+        });
+
+        // Close modals when clicking outside
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('active');
+            }
+        });
+
+        formModalOverlay.addEventListener('click', (e) => {
+            if (e.target === formModalOverlay) {
+                formModalOverlay.classList.remove('active');
+                wishForm.reset();
+            }
+        });
+
+        // Open individual card
+        function openCard(wish) {
+            cardModalIcon.textContent = wish.icon;
+            cardModalFrom.textContent = wish.from;
+            cardModalMessage.textContent = wish.message;
+            cardModalOverlay.classList.add('active');
+        }
+
+        // Close card modal
+        cardModalClose.addEventListener('click', () => {
+            cardModalOverlay.classList.remove('active');
+        });
+
+        // Close card modal when clicking outside
+        cardModalOverlay.addEventListener('click', (e) => {
+            if (e.target === cardModalOverlay) {
+                cardModalOverlay.classList.remove('active');
+            }
+        });
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (cardModalOverlay.classList.contains('active')) {
+                    cardModalOverlay.classList.remove('active');
+                } else if (formModalOverlay.classList.contains('active')) {
+                    formModalOverlay.classList.remove('active');
+                    wishForm.reset();
+                } else if (modalOverlay.classList.contains('active')) {
+                    modalOverlay.classList.remove('active');
+                }
+            }
+        });
+
+        // Load wishes on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadWishesFromGoogleSheet();
+        });
+    </script>
+</body>
+
+</html>
