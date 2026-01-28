@@ -1417,7 +1417,7 @@
         // Save wish via Netlify function
         async function saveWishToGoogleSheet(wish) {
             try {
-                const response = await fetch('/.netlify/functions/submit-wish', {
+                const response = await fetch('/.netlify/functions/upload', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
